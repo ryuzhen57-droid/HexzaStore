@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>HEXZASTORE ADMIN</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#050505;color:#eaeaea;overflow-x:hidden;min-height:100vh}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#ff2a55;border-radius:4px}
+
+/* KOI */
+.koi-container{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.koi{position:absolute;width:70px;opacity:0.15;animation:swim 25s infinite linear}
+.koi-1{top:15%;animation-duration:22s}
+.koi-2{top:60%;animation-duration:30s;animation-delay:4s;filter:brightness(0.4)}
+.koi-3{top:40%;animation-duration:28s;animation-delay:8s;animation-name:swim-rev}
+.koi-4{top:80%;animation-duration:35s;animation-delay:12s;filter:brightness(0.4);animation-name:swim-rev}
+@keyframes swim{0%{transform:translateX(-100px)}100%{transform:translateX(110vw)}}
+@keyframes swim-rev{0%{transform:translateX(110vw) scaleX(-1)}100%{transform:translateX(-100px) scaleX(-1)}}
+
+/* NAVBAR */
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:16px 30px;
+        background:rgba(5,5,5,0.95);border-bottom:1px solid #1a1a1a;position:sticky;top:0;z-index:100;backdrop-filter:blur(8px)}
+.nav-left{display:flex;align-items:center;gap:12px}
+.profile-img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.logo{font-weight:800;font-size:20px;color:#ff2a55;text-shadow:0 0 10px #ff2a55;letter-spacing:2px}
+.logout-form{margin:0}
+.logout-btn{margin:0;color:#ff2a55;background:transparent;font-weight:700;padding:10px 18px;border:1px solid #ff2a55;border-radius:8px;cursor:pointer;transition:0.2s}
+.logout-btn:hover{background:#ff2a55;color:white}
+
+/* MAIN */
+main{padding:30px 20px;max-width:1100px;margin:auto;position:relative;z-index:2}
+h1{color:#ff2a55;font-size:26px;letter-spacing:2px;margin-bottom:20px;text-align:center}
+h2{color:#9bb8ff;font-size:16px;margin-bottom:14px;letter-spacing:1px;text-transform:uppercase}
+
+/* CARDS */
+.admin-card{background:linear-gradient(160deg,#0e0e0e,#080808);border:1px solid #1e1e1e;border-radius:16px;padding:22px;margin-bottom:18px;transition:0.3s}
+.admin-card:hover{border-color:#ff2a5555}
+label{display:block;color:#888;font-size:12px;margin:12px 0 4px}
+input,textarea,select{width:100%;padding:10px;background:#050505;border:1px solid #222;color:#eee;border-radius:8px;font-size:13px}
+input:focus,textarea:focus{outline:none;border-color:#ff2a55}
+button{padding:10px 20px;background:#ff2a55;border:none;color:white;font-weight:bold;border-radius:8px;cursor:pointer;margin-top:10px;transition:0.2s;letter-spacing:1px}
+button:hover{background:#ff4068;box-shadow:0 0 20px #ff2a5566}
+
+/* DASHBOARD PREVIEW */
+.dash-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
+.preview-card{background:#0a0a0a;border:1px solid #333;border-radius:12px;padding:14px;transition:0.2s}
+.preview-card:hover{border-color:#ff2a55}
+.preview-card h4{color:#ff2a55;font-size:13px;letter-spacing:1px;margin-bottom:6px}
+.preview-card .price{color:#9bb8ff;font-weight:800;font-size:18px;margin:6px 0}
+.stok-indikator{display:flex;align-items:center;gap:6px;font-size:11px;color:#888;margin-top:4px}
+.dot{width:10px;height:10px;border-radius:50%;animation:blink 1.5s infinite}
+.dot-available{background:#9bb8ff;box-shadow:0 0 8px #9bb8ff66}
+.dot-red{background:#ff2a55;box-shadow:0 0 10px #ff2a55}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* PRODUK EDIT */
+.prod-item{border:1px solid #333;padding:14px;margin-bottom:10px;border-radius:10px;background:#0a0a0a}
+.prod-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:6px;margin-bottom:8px}
+.prod-row label{font-size:11px;color:#666;margin:0 0 2px}
+.stok-upload{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12px;color:#888;flex-wrap:wrap}
+.stok-upload input[type=file]{width:auto;padding:6px;font-size:11px}
+.stock-add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.stock-add textarea{min-height:74px;resize:vertical}
+.stock-add button{margin:0;align-self:end}
+.stock-message{grid-column:1/-1;color:#9bb8ff;font-size:12px}
+.stock-refresh-status{color:#9bb8ff;font-size:12px;margin-left:8px}
+.account-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.account-form-grid .wide{grid-column:1/-1}
+.account-check-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.account-check-row label{display:flex;align-items:center;gap:6px;margin:4px 0}
+.account-check-row input{width:auto}
+.account-photo-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.account-photo-preview img{width:90px;height:70px;object-fit:cover;border-radius:8px}
+.account-admin-item{padding:14px;margin:10px 0;border:1px solid #333;border-radius:10px;background:#0a0a0a}
+.account-admin-item h3{color:#ff2a55;font-size:14px}
+.account-status-badge{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:5px 9px;
+                      border:1px solid currentColor;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.9px;
+                      vertical-align:middle;backdrop-filter:blur(8px);box-shadow:inset 0 1px #ffffff12,0 4px 12px #0005}
+.account-status-available{color:#7de8bd;background:linear-gradient(120deg,#1c9a7030,#7de8bd0d)}
+.account-status-reserved{color:#ffd47d;background:linear-gradient(120deg,#c9892930,#ffd47d0d)}
+.account-status-sold{color:#ff91a4;background:linear-gradient(120deg,#cf315630,#ff91a40d)}
+.account-status-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;flex:none}
+.account-status-icon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;
+                         stroke-linecap:round;stroke-linejoin:round}
+.account-admin-item p{margin-top:5px;color:#aaa;font-size:12px;white-space:pre-line}
+.account-admin-photos{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+.account-admin-photos img{width:80px;height:60px;object-fit:cover;border-radius:6px}
+.account-admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.account-admin-actions button{margin:0}
+.account-credentials{margin-top:8px;padding:10px;border:1px solid #4b3b22;border-radius:8px;color:#ffe0a6;white-space:pre-wrap;overflow-wrap:anywhere}
+.account-message{margin-top:10px;color:#9bb8ff;font-size:12px}
+.customer-search-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.customer-search-row button,.customer-result button{margin:0}
+.customer-search-message{margin-top:10px;color:#9bb8ff;font-size:12px}
+.customer-result{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;
+                 padding:14px;margin-top:10px;border:1px solid #333;border-radius:10px;background:#0a0a0a}
+.customer-result-info{grid-column:1/-1;color:#bbb;font-size:13px}
+.customer-result-info small{color:#888}
+.customer-result input{max-width:180px}
+.btn-del{background:#444;padding:8px 10px;font-size:11px;margin:0}
+.btn-del:hover{background:#ff5555}
+
+/* PENDING */
+.pending-item{border:1px solid #333;padding:14px;margin-bottom:8px;border-radius:8px;font-size:13px;background:#0a0a0a}
+.pending-item a{color:#9bb8ff}
+.pending-item button{margin-top:8px;background:#9bb8ff;color:#080b14;font-size:12px;padding:6px 12px}
+.reliability-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+                 padding:12px 0;border-bottom:1px solid #202020}
+.reliability-row:last-child{border-bottom:0}
+.reliability-row p{color:#999;font-size:12px;overflow-wrap:anywhere}
+.reliability-actions{display:flex;gap:8px;flex-wrap:wrap}
+.reliability-actions a,.reliability-actions button{margin:0;padding:8px 11px;font-size:10px}
+.reliability-actions a{border:1px solid #9bb8ff55;border-radius:8px;color:#9bb8ff}
+.audit-entry{padding:12px 0;border-bottom:1px solid #202020;color:#aaa;font-size:12px}
+.audit-entry strong{color:#eee}
+.audit-entry pre{margin-top:6px;color:#86899a;white-space:pre-wrap;overflow-wrap:anywhere}
+
+@media(max-width:600px){
+  .navbar{padding:14px 16px}
+  .logo{font-size:16px}
+  .prod-row{grid-template-columns:1fr 1fr}
+  .customer-result{grid-template-columns:1fr}
+  .customer-result-info{grid-column:1}
+  .customer-result input{max-width:none}
+  .account-form-grid{grid-template-columns:1fr}
+  .account-form-grid .wide{grid-column:auto}
+  main{padding:20px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- KOI -->
+<div class="koi-container">
+  <svg class="koi koi-1" viewBox="0 0 100 60"><path d="M10,30 Q30,10 50,30 Q70,50 90,30 Q70,20 50,30 Q30,40 10,30 Z" fill="#ff2a55"/></svg>
+  <svg class="koi koi-2" viewBox="0 0 100 60"><path d="M10,30 Q30,10 50,30 Q70,50 90,30 Q70,20 50,30 Q30,40 10,30 Z" fill="#000"/></svg>
+  <svg class="koi koi-3" viewBox="0 0 100 60"><path d="M10,30 Q30,10 50,30 Q70,50 90,30 Q70,20 50,30 Q30,40 10,30 Z" fill="#ff2a55"/></svg>
+  <svg class="koi koi-4" viewBox="0 0 100 60"><path d="M10,30 Q30,10 50,30 Q70,50 90,30 Q70,20 50,30 Q30,40 10,30 Z" fill="#000"/></svg>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <img class="profile-img" id="profileImg" src="" alt="Profile">
+    <div class="logo">HEXZASTORE ADMIN</div>
+  </div>
+  <form action="/logout" method="POST" class="logout-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="logout-btn">LOGOUT</button>
+  </form>
+</nav>
+
+<main>
+  <h1>PANEL ADMIN</h1>
+
+  <!-- DASHBOARD PREVIEW -->
+  <section class="admin-card">
+    <h2>📊 Dashboard Preview (Stok Live)</h2>
+    <div class="dash-preview" id="dashPreview"></div>
+  </section>
+
+  <!-- PENGATURAN TOKO -->
+  <section class="admin-card">
+    <h2>⚙️ Pengaturan Toko</h2>
+    <label>Nomor WA (62xxx)</label><input id="waInput">
+    <label>Link Discord (HTTPS)</label><input id="discordInput" type="url" placeholder="https://discord.gg/...">
+    <label>Link Grup WhatsApp (HTTPS)</label><input id="whatsappGroupInput" type="url" placeholder="https://chat.whatsapp.com/...">
+    <label>URL Gambar QRIS</label><input id="qrisInput">
+    <label>URL Foto Profil</label><input id="profileInput">
+    <label>Warna Spin Wheel (contoh: #ff2a55,#000000)</label><input id="colorInput">
+    <label>Batas Putar Spin Wheel per User</label><input type="number" id="spinLimitInput" min="1" value="1">
+    <label>Password Admin Baru (min. 12 karakter, kosongkan jika tidak diubah)</label><input type="password" id="passInput" minlength="12" maxlength="128">
+    <button onclick="saveStore()">SIMPAN PENGATURAN</button>
+  </section>
+
+  <section class="admin-card">
+    <h2>🎁 Diskon Hadiah Akun</h2>
+    <p style="color:#888;font-size:12px;">Cari nama/username akun atau email, lalu tentukan diskon persentase. Diskon berlaku sekali saat invoice berhasil dibuat.</p>
+    <div class="customer-search-row">
+      <input id="customerSearchInput" type="search" maxlength="100" placeholder="Nama/username atau email">
+      <button type="button" onclick="searchCustomers()">🔍 CARI AKUN</button>
+    </div>
+    <div class="customer-search-message" id="customerSearchMessage" role="status" aria-live="polite"></div>
+    <div id="customerSearchResults"></div>
+  </section>
+
+  <!-- VIDEO TUTORIAL -->
+  <section class="admin-card">
+    <h2>🎥 Video Tutorial</h2>
+    <label>Video Tutorial Log Cookie</label><input id="tutCookie" placeholder="https://youtube.com/watch?v=... atau https://.../video.mp4">
+    <label>Video Log In Ress</label><input id="tutRess">
+    <label>Video Cara Cepak</label><input id="tutCaraCepak">
+    <button onclick="saveStore()">SIMPAN VIDEO</button>
+  </section>
+
+  <!-- PRODUK -->
+  <section class="admin-card">
+    <h2>📦 Produk & Stok</h2>
+    <div id="productList"></div>
+    <button type="button" onclick="refreshStockCounts()" style="background:#9bb8ff;color:#080b14;">🔄 SEGARKAN JUMLAH STOK</button>
+    <span class="stock-refresh-status" id="stockRefreshStatus" role="status" aria-live="polite"></span>
+    <button onclick="addProduct()" style="background:#9bb8ff;color:#080b14;">+ TAMBAH PRODUK BARU</button>
+    <button onclick="saveProducts()" style="margin-left:8px;">SIMPAN SEMUA PRODUK</button>
+  </section>
+
+  <section class="admin-card" id="accountManagement">
+    <h2>🎮 Penjualan Akun</h2>
+    <p style="color:#888;font-size:12px;">Kredensial dienkripsi di server dan tidak dikirim ke katalog pembeli. Setelah pembayaran diverifikasi, tampilkan kredensial di panel ini lalu kirim manual.</p>
+    <input type="hidden" id="accountId">
+    <div class="account-form-grid">
+      <div><label>Nama listing</label><input id="accountName" maxlength="120"></div>
+      <div><label>Harga (Rp)</label><input id="accountPrice" type="number" min="0" max="1000000000000"></div>
+      <div class="wide"><label>Summary</label><textarea id="accountSummary" maxlength="1000" rows="2"></textarea></div>
+      <div class="wide"><label>Spek akun</label><textarea id="accountSpecs" maxlength="3000" rows="3"></textarea></div>
+      <div><label>Jumlah Robux</label><input id="accountRobux" type="number" min="0" max="1000000000" value="0"></div>
+      <div>
+        <label>Kosmetik</label>
+        <div class="account-check-row">
+          <label><input id="accountKorblox" type="checkbox"> Korblox</label>
+          <label><input id="accountMalvi" type="checkbox"> Malvi</label>
+          <label><input id="accountHeadless" type="checkbox"> Headless</label>
+        </div>
+      </div>
+      <div class="wide">
+        <label>Gamepass</label>
+        <div class="account-check-row">
+          <label><input type="checkbox" name="accountGamepass" value="blox_fruits"> Blox Fruits</label>
+          <label><input type="checkbox" name="accountGamepass" value="adopt_me"> Adopt Me</label>
+          <label><input type="checkbox" name="accountGamepass" value="mm2"> MM2</label>
+        </div>
+      </div>
+      <div><label>Animation (satu per baris)</label><textarea id="accountAnimations" rows="3"></textarea></div>
+      <div><label>Item ber-efek (satu per baris)</label><textarea id="accountEffects" rows="3"></textarea></div>
+      <div><label>Username akun (rahasia)</label><input id="accountUsername" autocomplete="off"></div>
+      <div><label>Password akun (rahasia)</label><input id="accountPassword" type="password" autocomplete="new-password"></div>
+      <div class="wide">
+        <label>Foto akun (maks. 6 foto dan total 6 MB; JPG, PNG, WEBP)</label>
+        <input id="accountPhotos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple>
+        <div class="account-photo-preview" id="accountPhotoPreview"></div>
+      </div>
+    </div>
+    <button type="button" onclick="saveAccountListing()">SIMPAN LISTING AKUN</button>
+    <button type="button" class="btn-del" onclick="resetAccountForm()">KOSONGKAN FORM</button>
+    <div class="account-message" id="accountMessage" role="status" aria-live="polite"></div>
+    <h2 style="margin-top:24px;">Listing akun tersimpan</h2>
+    <div id="accountListingList">Memuat...</div>
+  </section>
+
+  <!-- SPIN -->
+  <section class="admin-card">
+    <h2>🎡 Spin Wheel Items</h2>
+    <p style="color:#888;font-size:12px;">Pisahkan dengan koma</p>
+    <textarea id="spinInput" rows="3"></textarea>
+    <button onclick="saveSpin()">SIMPAN SPIN</button>
+  </section>
+
+  <!-- PENDING -->
+  <section class="admin-card">
+    <h2>📦 Pesanan Pending</h2>
+    <div id="pendingList">Memuat...</div>
+  </section>
+
+  <section class="admin-card" id="storeReliability">
+    <h2>🛟 Backup & Pemulihan</h2>
+    <p style="color:#888;font-size:12px;">Backup harian otomatis dibuat saat web menerima permintaan pertama pada hari itu dan disimpan lokal; maksimal 30 salinan. Pemulihan mengganti konfigurasi, stok, invoice, file upload, dan database akun.</p>
+    <button type="button" onclick="createManualBackup()">BUAT BACKUP SEKARANG</button>
+    <div id="backupMessage" class="account-message" role="status" aria-live="polite"></div>
+    <div id="backupList">Memuat backup...</div>
+  </section>
+
+  <section class="admin-card">
+    <h2>🧾 Log Aktivitas Admin</h2>
+    <button type="button" onclick="loadAuditLog()">SEGARKAN LOG</button>
+    <div id="auditList">Memuat log...</div>
+  </section>
+</main>
+
+<script>
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const csrfHeaders = headers => ({...headers, 'X-CSRF-Token': csrfToken});
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+let cfg = {};
+let stockRefreshInProgress = false;
+let accountListings = [];
+let editingAccountPhotos = [];
+
+async function loadAdmin() {
+  const response = await fetch('/api/config');
+  if (!response.ok) throw new Error('Konfigurasi toko gagal dimuat.');
+  cfg = await response.json();
+  if (!Array.isArray(cfg.products)) throw new Error('Daftar produk tidak valid.');
+  document.getElementById('waInput').value = cfg.wa_number || '';
+  document.getElementById('discordInput').value = cfg.discord_url || '';
+  document.getElementById('whatsappGroupInput').value = cfg.whatsapp_group_url || '';
+  document.getElementById('qrisInput').value = cfg.qris_image || '';
+  document.getElementById('profileInput').value = cfg.profile_url || '';
+  document.getElementById('colorInput').value = cfg.spin_wheel_color || '#ff2a55,#000000';
+  document.getElementById('spinLimitInput').value = cfg.spin_wheel_limit || 1;
+  document.getElementById('tutCookie').value = cfg.tutorial_cookie !== undefined
+    ? cfg.tutorial_cookie
+    : cfg.tutorial_cookie_hp || cfg.tutorial_cookie_laptop || '';
+  document.getElementById('tutRess').value = cfg.tutorial_ress || '';
+  document.getElementById('tutCaraCepak').value = cfg.cara_cepat || '';
+  document.getElementById('spinInput').value = (cfg.spin_wheel_items || []).join(', ');
+  if (cfg.profile_url) document.getElementById('profileImg').src = cfg.profile_url;
+  renderDashboardPreview();
+  renderProducts();
+  await loadAccountListings();
+  loadPending();
+  loadBackups();
+  loadAuditLog();
+}
+
+function renderDashboardPreview() {
+  document.getElementById('dashPreview').innerHTML = cfg.products.map(p => {
+    const hasStock = (p.stock || 0) >= p.min_order;
+    return `
+      <div class="preview-card">
+        <h4>${escapeHtml(p.name)}</h4>
+        <div class="price">Rp ${p.price.toLocaleString('id-ID')}</div>
+        <div class="stok-indikator">
+          <span class="dot ${hasStock ? 'dot-available' : 'dot-red'}"></span>
+          <span>${hasStock ? '📦 ' + (p.stock||0) + ' stok' : '📭 HABIS'}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function searchCustomers() {
+  const query = document.getElementById('customerSearchInput').value.trim();
+  const message = document.getElementById('customerSearchMessage');
+  const results = document.getElementById('customerSearchResults');
+  message.textContent = '';
+  results.replaceChildren();
+  try {
+    const response = await fetch(`/api/admin/customers?q=${encodeURIComponent(query)}`);
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Pencarian akun gagal.');
+    if (!data.customers.length) {
+      message.textContent = 'Tidak ada akun yang cocok.';
+      return;
+    }
+    results.innerHTML = data.customers.map(customer => {
+      const percent = Number(customer.discount_percent) || 0;
+      return `
+        <div class="customer-result">
+          <div class="customer-result-info">
+            <b>${escapeHtml(customer.name)}</b><br>
+            <small>${escapeHtml(customer.email)} · ${percent ? `Diskon aktif: ${percent}%` : 'Belum ada diskon'}</small>
+          </div>
+          <label>Diskon (%)<input type="number" id="discount-percent-${customer.id}" min="1" max="100" step="1" value="${percent || ''}" placeholder="contoh: 10"></label>
+          <div>
+            <button type="button" onclick="saveCustomerDiscount(${customer.id})">SIMPAN 1x</button>
+            ${percent ? `<button type="button" class="btn-del" onclick="clearCustomerDiscount(${customer.id})">HAPUS</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  } catch (error) {
+    message.textContent = `⚠️ ${error.message}`;
+  }
+}
+
+async function updateCustomerDiscount(customerId, discountPercent) {
+  const message = document.getElementById('customerSearchMessage');
+  try {
+    const response = await fetch('/api/admin/discount', {
+      method:'POST',
+      headers:csrfHeaders({'Content-Type':'application/json'}),
+      body:JSON.stringify({customer_id:customerId, discount_percent:discountPercent})
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Perubahan diskon gagal.');
+    await searchCustomers();
+    message.textContent = discountPercent
+      ? `✅ Diskon ${discountPercent}% diberikan untuk satu invoice berikutnya.`
+      : '✅ Diskon akun dihapus.';
+  } catch (error) {
+    message.textContent = `⚠️ ${error.message}`;
+  }
+}
+
+function saveCustomerDiscount(customerId) {
+  const input = document.getElementById(`discount-percent-${customerId}`);
+  const percent = Number(input.value);
+  if (!Number.isInteger(percent) || percent < 1 || percent > 100) {
+    document.getElementById('customerSearchMessage').textContent = 'Masukkan diskon bulat antara 1 sampai 100%.';
+    return;
+  }
+  updateCustomerDiscount(customerId, percent);
+}
+
+function clearCustomerDiscount(customerId) {
+  if (confirm('Hapus diskon akun ini?')) updateCustomerDiscount(customerId, 0);
+}
+
+function renderProducts() {
+  document.getElementById('productList').innerHTML = cfg.products.map((p,i) => `
+    <div class="prod-item">
+      <div class="prod-row">
+        <div><label>Nama</label><input type="text" value="${escapeHtml(p.name)}" onchange="cfg.products[${i}].name=this.value"></div>
+        <div><label>Harga</label><input type="number" value="${p.price}" onchange="cfg.products[${i}].price=parseInt(this.value)||0"></div>
+        <div><label>Min Order</label><input type="number" value="${p.min_order}" onchange="cfg.products[${i}].min_order=parseInt(this.value)||1"></div>
+        <div><label>Deskripsi</label><input type="text" value="${escapeHtml(p.desc||'')}" onchange="cfg.products[${i}].desc=this.value"></div>
+        <div style="display:flex;align-items:end"><button class="btn-del" onclick="delProduct(${i})">HAPUS</button></div>
+      </div>
+      <div class="stok-upload">
+        <span>📁 Upload file stok (.txt):</span>
+        <input type="file" accept=".txt" onchange="uploadStok('${escapeHtml(p.id)}', this)">
+        <span style="color:#9bb8ff;">📄 Baris stok tersedia: <b id="stock-count-${escapeHtml(p.id)}">${p.stock||0}</b></span>
+      </div>
+      <div class="stock-add">
+        <textarea id="stockText-${p.id}" rows="3" placeholder="📋 Tempel stok di sini, satu item per baris"></textarea>
+        <button type="button" onclick="addStockText('${escapeHtml(p.id)}')">➕ TAMBAH STOK</button>
+        <span class="stock-message" id="stockMessage-${p.id}" role="status"></span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadAccountListings() {
+  const response = await fetch('/api/admin/accounts', {cache:'no-store'});
+  const result = await response.json();
+  if (!response.ok || !result.ok) throw new Error(result.error || 'Listing akun gagal dimuat.');
+  accountListings = result.accounts;
+  renderAccountListings();
+}
+
+function renderAccountListings() {
+  const container = document.getElementById('accountListingList');
+  if (!accountListings.length) {
+    container.textContent = 'Belum ada listing akun.';
+    return;
+  }
+  const gamepassLabels = {blox_fruits:'Blox Fruits', adopt_me:'Adopt Me', mm2:'MM2'};
+  container.innerHTML = accountListings.map(account => {
+    const accountId = escapeHtml(account.id);
+    const statuses = {
+      available:{
+        label:'AVAILABLE', key:'available',
+        icon:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.3 2.8 2.8 6.2-6.2"/></svg>'
+      },
+      reserved:{
+        label:'RESERVED', key:'reserved',
+        icon:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.8V8l2.2 1.4"/></svg>'
+      },
+      sold:{
+        label:'SOLD', key:'sold',
+        icon:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m6 6 4 4m0-4-4 4"/></svg>'
+      }
+    };
+    const status = statuses[account.status] || {label:'UNKNOWN', icon:'', key:'reserved'};
+    const cosmetics = [
+      account.has_korblox ? 'Korblox' : '',
+      account.has_malvi ? 'Malvi' : '',
+      account.has_headless ? 'Headless' : ''
+    ].filter(Boolean);
+    const photos = (account.photos || []).map(photo =>
+      `<img src="${escapeHtml(photo)}" alt="Foto ${escapeHtml(account.name)}" loading="lazy">`
+    ).join('');
+    const gamepasses = (account.gamepasses || []).map(item => gamepassLabels[item] || item).join(', ');
+    const animations = (account.animations || []).join(', ');
+    const effects = (account.effects || []).join(', ');
+    return `
+      <article class="account-admin-item">
+        <h3>${escapeHtml(account.name)} <span class="account-status-badge account-status-${status.key}"><span class="account-status-icon">${status.icon}</span>${status.label}</span></h3>
+        <p>Rp ${Number(account.price).toLocaleString('id-ID')} · ${Number(account.robux).toLocaleString('id-ID')} Robux${account.invoice_id ? ` · Invoice ${escapeHtml(account.invoice_id)}` : ''}</p>
+        <p>${escapeHtml(account.summary || '')}</p>
+        <p>Spek: ${escapeHtml(account.specs || '-')}</p>
+        <p>Kosmetik: ${escapeHtml(cosmetics.join(', ') || '-')} · Gamepass: ${escapeHtml(gamepasses || '-')}</p>
+        <p>Animation: ${escapeHtml(animations || '-')} · Item ber-efek: ${escapeHtml(effects || '-')}</p>
+        ${photos ? `<div class="account-admin-photos">${photos}</div>` : ''}
+        <div class="account-admin-actions">
+          <button type="button" ${account.status === 'available' ? '' : 'disabled'} onclick="editAccountListing('${accountId}')">EDIT</button>
+          <button type="button" class="btn-del" ${account.status === 'available' ? '' : 'disabled'} onclick="deleteAccountListing('${accountId}')">HAPUS</button>
+          <button type="button" onclick="toggleAccountCredentials('${accountId}', this)">TAMPILKAN KREDENSIAL</button>
+        </div>
+        <pre class="account-credentials" id="account-credentials-${accountId}" hidden></pre>
+      </article>`;
+  }).join('');
+}
+
+function renderAccountPhotoPreview() {
+  document.getElementById('accountPhotoPreview').innerHTML = editingAccountPhotos.map((photo, index) => `
+    <div>
+      <img src="${escapeHtml(photo)}" alt="Foto akun tersimpan">
+      <button type="button" class="btn-del" onclick="removeAccountPhotoAt(${index})">HAPUS FOTO</button>
+    </div>
+  `).join('');
+}
+
+function removeAccountPhotoAt(index) {
+  editingAccountPhotos.splice(index, 1);
+  renderAccountPhotoPreview();
+}
+
+function resetAccountForm() {
+  document.getElementById('accountId').value = '';
+  document.getElementById('accountName').value = '';
+  document.getElementById('accountPrice').value = '';
+  document.getElementById('accountSummary').value = '';
+  document.getElementById('accountSpecs').value = '';
+  document.getElementById('accountRobux').value = '0';
+  document.getElementById('accountAnimations').value = '';
+  document.getElementById('accountEffects').value = '';
+  document.getElementById('accountUsername').value = '';
+  document.getElementById('accountPassword').value = '';
+  document.getElementById('accountPhotos').value = '';
+  document.querySelectorAll('#accountManagement input[type="checkbox"]').forEach(input => { input.checked = false; });
+  editingAccountPhotos = [];
+  renderAccountPhotoPreview();
+}
+
+function editAccountListing(id) {
+  const account = accountListings.find(item => item.id === id);
+  if (!account || account.status !== 'available') return;
+  document.getElementById('accountId').value = account.id;
+  document.getElementById('accountName').value = account.name;
+  document.getElementById('accountPrice').value = account.price;
+  document.getElementById('accountSummary').value = account.summary || '';
+  document.getElementById('accountSpecs').value = account.specs || '';
+  document.getElementById('accountRobux').value = account.robux || 0;
+  document.getElementById('accountAnimations').value = (account.animations || []).join('\n');
+  document.getElementById('accountEffects').value = (account.effects || []).join('\n');
+  document.getElementById('accountUsername').value = '';
+  document.getElementById('accountPassword').value = '';
+  document.getElementById('accountPhotos').value = '';
+  document.getElementById('accountKorblox').checked = account.has_korblox;
+  document.getElementById('accountMalvi').checked = account.has_malvi;
+  document.getElementById('accountHeadless').checked = account.has_headless;
+  document.querySelectorAll('input[name="accountGamepass"]').forEach(input => {
+    input.checked = (account.gamepasses || []).includes(input.value);
+  });
+  editingAccountPhotos = [...(account.photos || [])];
+  renderAccountPhotoPreview();
+  document.getElementById('accountMessage').textContent = 'Kredensial dibiarkan kosong berarti tidak diubah.';
+  document.getElementById('accountManagement').scrollIntoView({behavior:'smooth'});
+}
+
+async function saveAccountListing() {
+  const message = document.getElementById('accountMessage');
+  message.textContent = '';
+  const payload = {
+    id: document.getElementById('accountId').value || null,
+    name: document.getElementById('accountName').value,
+    price: document.getElementById('accountPrice').value,
+    summary: document.getElementById('accountSummary').value,
+    specs: document.getElementById('accountSpecs').value,
+    robux: document.getElementById('accountRobux').value,
+    has_korblox: document.getElementById('accountKorblox').checked,
+    has_malvi: document.getElementById('accountMalvi').checked,
+    has_headless: document.getElementById('accountHeadless').checked,
+    gamepasses: [...document.querySelectorAll('input[name="accountGamepass"]:checked')].map(input => input.value),
+    animations: document.getElementById('accountAnimations').value,
+    effects: document.getElementById('accountEffects').value,
+    username: document.getElementById('accountUsername').value,
+    password: document.getElementById('accountPassword').value
+  };
+  const form = new FormData();
+  form.append('account', JSON.stringify(payload));
+  form.append('existing_photos', JSON.stringify(editingAccountPhotos));
+  for (const photo of document.getElementById('accountPhotos').files) form.append('photos', photo);
+  try {
+    const response = await fetch('/api/admin/accounts/save', {
+      method:'POST',
+      headers:csrfHeaders(),
+      body:form
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Listing akun gagal disimpan.');
+    resetAccountForm();
+    await loadAccountListings();
+    message.textContent = '✅ Listing akun berhasil disimpan.';
+  } catch (error) {
+    message.textContent = `⚠️ ${error.message}`;
+  }
+}
+
+async function toggleAccountCredentials(id, button) {
+  const output = document.getElementById(`account-credentials-${id}`);
+  if (!output.hidden) {
+    output.hidden = true;
+    output.textContent = '';
+    button.textContent = 'TAMPILKAN KREDENSIAL';
+    return;
+  }
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/admin/accounts/${encodeURIComponent(id)}/credentials`, {cache:'no-store'});
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Kredensial gagal dimuat.');
+    output.textContent = `Username: ${result.username}\nPassword: ${result.password}`;
+    output.hidden = false;
+    button.textContent = 'SEMBUNYIKAN KREDENSIAL';
+  } catch (error) {
+    output.textContent = error.message;
+    output.hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function deleteAccountListing(id) {
+  if (!confirm('Hapus listing akun ini?')) return;
+  try {
+    const response = await fetch('/api/admin/accounts/delete', {
+      method:'POST',
+      headers:csrfHeaders({'Content-Type':'application/json'}),
+      body:JSON.stringify({id})
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Listing akun gagal dihapus.');
+    await loadAccountListings();
+  } catch (error) {
+    document.getElementById('accountMessage').textContent = `⚠️ ${error.message}`;
+  }
+}
+
+async function refreshStockCounts() {
+  if (stockRefreshInProgress) return;
+  stockRefreshInProgress = true;
+  const status = document.getElementById('stockRefreshStatus');
+  try {
+    const response = await fetch('/api/config', {cache:'no-store'});
+    if (!response.ok) throw new Error('Data stok gagal dimuat.');
+    const latest = await response.json();
+    if (!Array.isArray(latest.products)) throw new Error('Daftar produk tidak valid.');
+    const latestProducts = new Map(latest.products.map(product => [product.id, product]));
+    cfg.products.forEach(product => {
+      const current = latestProducts.get(product.id);
+      if (current) product.stock = Number(current.stock) || 0;
+      const count = document.getElementById(`stock-count-${product.id}`);
+      if (count) count.textContent = product.stock;
+    });
+    renderDashboardPreview();
+    status.style.color = '#9bb8ff';
+    status.textContent = `✅ Stok diperbarui ${new Date().toLocaleTimeString('id-ID')}`;
+  } catch (error) {
+    status.style.color = '#ff9baa';
+    status.textContent = `⚠️ ${error.message}`;
+  } finally {
+    stockRefreshInProgress = false;
+  }
+}
+
+async function uploadStok(productId, input) {
+  const f = input.files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('product_id', productId);
+  try {
+    const response = await fetch('/api/admin/upload-stok', {method:'POST', headers:csrfHeaders(), body:fd});
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Upload stok gagal.');
+    alert(`✅ Upload stok sukses. Total: ${result.count} baris.`);
+    await loadAdmin();
+  } catch (error) {
+    alert('⚠️ Upload stok gagal: ' + error.message);
+  }
+}
+
+async function addStockText(productId) {
+  const textarea = document.getElementById(`stockText-${productId}`);
+  const message = document.getElementById(`stockMessage-${productId}`);
+  message.textContent = '';
+  try {
+    const response = await fetch('/api/admin/add-stok', {
+      method:'POST',
+      headers:csrfHeaders({'Content-Type':'application/json'}),
+      body:JSON.stringify({product_id:productId, stock_text:textarea.value})
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Penambahan stok gagal.');
+    textarea.value = '';
+    const successMessage = `✅ ${result.added} item ditambahkan. Total stok: ${result.count}.`;
+    await loadAdmin();
+    document.getElementById(`stockMessage-${productId}`).textContent = successMessage;
+  } catch (error) {
+    message.textContent = '⚠️ Gagal menambah stok: ' + error.message;
+  }
+}
+
+function addProduct() {
+  const id = 'produk_' + Date.now();
+  cfg.products.push({ id, name: 'PRODUK BARU', desc: '', price: 10000, min_order: 1, stock_file: `stok/${id}.txt` });
+  renderProducts();
+}
+
+function delProduct(i) {
+  if (!confirm('Hapus produk?')) return;
+  cfg.products.splice(i, 1);
+  renderProducts();
+}
+
+async function saveStore() {
+  const data = {
+    wa_number: document.getElementById('waInput').value,
+    discord_url: document.getElementById('discordInput').value,
+    whatsapp_group_url: document.getElementById('whatsappGroupInput').value,
+    qris_image: document.getElementById('qrisInput').value,
+    profile_url: document.getElementById('profileInput').value,
+    spin_wheel_color: document.getElementById('colorInput').value,
+    spin_wheel_limit: parseInt(document.getElementById('spinLimitInput').value) || 1,
+    tutorial_cookie: document.getElementById('tutCookie').value,
+    tutorial_ress: document.getElementById('tutRess').value,
+    cara_cepat: document.getElementById('tutCaraCepak').value,
+  };
+  const pass = document.getElementById('passInput').value;
+  if (pass) data.admin_pass = pass;
+  const r = await (await fetch('/api/admin/save',{method:'POST',headers:csrfHeaders({'Content-Type':'application/json'}),body:JSON.stringify(data)})).json();
+  alert(r.ok ? 'Pengaturan tersimpan' : 'Gagal: ' + (r.error || 'Kesalahan server'));
+}
+
+async function saveProducts() {
+  const r = await (await fetch('/api/admin/save',{method:'POST',headers:csrfHeaders({'Content-Type':'application/json'}),body:JSON.stringify({products:cfg.products})})).json();
+  alert(r.ok ? 'Produk tersimpan' : 'Gagal: ' + (r.error || 'Kesalahan server'));
+}
+
+async function saveSpin() {
+  const spin = document.getElementById('spinInput').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const r = await (await fetch('/api/admin/save',{method:'POST',headers:csrfHeaders({'Content-Type':'application/json'}),body:JSON.stringify({spin_wheel_items:spin})})).json();
+  alert(r.ok ? 'Spin tersimpan' : 'Gagal: ' + (r.error || 'Kesalahan server'));
+}
+
+async function loadPending() {
+  const r = await (await fetch('/api/admin/pending')).json();
+  if (!r.ok) { document.getElementById('pendingList').innerHTML = 'Akses ditolak.'; return; }
+  if (!r.invoices.length) { document.getElementById('pendingList').innerHTML = 'Tidak ada pesanan pending.'; return; }
+  document.getElementById('pendingList').innerHTML = r.invoices.map(inv => `
+    <div class="pending-item">
+      <b>${escapeHtml(inv.id)}</b> — Rp ${Number(inv.total).toLocaleString('id-ID')} — WA: ${escapeHtml(inv.wa)}<br>
+      ${Array.isArray(inv.items) && inv.items.length
+        ? `Item: ${inv.items.map(item => `${escapeHtml(item.name)} × ${Number(item.qty) || 1}`).join(', ')}<br>`
+        : ''}
+      ${inv.discount_percent ? `Diskon ${Number(inv.discount_percent)}% (hemat Rp ${Number(inv.discount_amount).toLocaleString('id-ID')})<br>` : ''}
+      ${inv.expires_at ? `Reservasi berakhir: ${escapeHtml(new Date(inv.expires_at).toLocaleString('id-ID'))}<br>` : ''}
+      ${inv.bukti ? `<a href="/uploads/${inv.bukti}" target="_blank">Lihat Bukti</a>` : '<span style="color:#ff5555;">Belum upload bukti</span>'}
+      <br><button onclick="verifyInvoice('${inv.id}')">VERIFIKASI & KIRIM</button>
+      ${Array.isArray(inv.items) && inv.items.some(item => item.kind === 'account')
+        ? `<button class="btn-del" onclick="cancelAccountInvoice('${inv.id}')">BATALKAN & KEMBALIKAN AKUN</button>`
+        : ''}
+    </div>
+  `).join('');
+}
+
+async function loadBackups() {
+  const list = document.getElementById('backupList');
+  const message = document.getElementById('backupMessage');
+  try {
+    const response = await fetch('/api/admin/backups', {cache:'no-store'});
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Daftar backup gagal dimuat.');
+    const issues = [
+      result.backup_error ? `Backup: ${result.backup_error}` : '',
+      result.expiry_error ? `Reservasi: ${result.expiry_error}` : ''
+    ].filter(Boolean);
+    message.textContent = issues.length ? `⚠️ ${issues.join(' · ')}` : `Retensi: ${result.retention_count} backup lokal.`;
+    if (!result.backups.length) {
+      list.textContent = 'Belum ada backup tersimpan.';
+      return;
+    }
+    list.innerHTML = result.backups.map(backup => `
+      <div class="reliability-row">
+        <p><strong>${escapeHtml(backup.name)}</strong><br>${escapeHtml(new Date(backup.created_at).toLocaleString('id-ID'))}
+           · ${Math.max(1, Math.round(Number(backup.size) / 1024))} KB · ${escapeHtml(backup.kind)}</p>
+        <div class="reliability-actions">
+          <a href="/api/admin/backups/${encodeURIComponent(backup.name)}/download">UNDUH</a>
+          <button type="button" class="btn-del" onclick="restoreBackup('${escapeHtml(backup.name)}')">PULIHKAN</button>
+        </div>
+      </div>`).join('');
+  } catch (error) {
+    message.textContent = `⚠️ ${error.message}`;
+    list.textContent = 'Backup tidak dapat dimuat.';
+  }
+}
+
+async function createManualBackup() {
+  const message = document.getElementById('backupMessage');
+  message.textContent = 'Membuat backup...';
+  try {
+    const response = await fetch('/api/admin/backups', {method:'POST', headers:csrfHeaders()});
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Backup gagal dibuat.');
+    message.textContent = `✅ Backup dibuat: ${result.backup.name}`;
+    await loadBackups();
+  } catch (error) {
+    message.textContent = `⚠️ ${error.message}`;
+  }
+}
+
+async function restoreBackup(name) {
+  const confirmed = confirm(
+    `Pulihkan ${name}?\n\nTindakan ini akan mengganti pengaturan, produk/stok, pesanan, file upload, dan data akun saat ini. Backup keselamatan dibuat terlebih dahulu.`
+  );
+  if (!confirmed) return;
+  const message = document.getElementById('backupMessage');
+  message.textContent = 'Memvalidasi dan memulihkan backup...';
+  try {
+    const response = await fetch('/api/admin/backups/restore', {
+      method:'POST',
+      headers:csrfHeaders({'Content-Type':'application/json'}),
+      body:JSON.stringify({name, confirm:true})
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Pemulihan backup gagal.');
+    alert(`Backup berhasil dipulihkan. Backup keselamatan: ${result.restored.safety_backup}`);
+    window.location.reload();
+  } catch (error) {
+    message.textContent = `⚠️ ${error.message}`;
+  }
+}
+
+async function loadAuditLog() {
+  const list = document.getElementById('auditList');
+  try {
+    const response = await fetch('/api/admin/audit?limit=100', {cache:'no-store'});
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Log aktivitas gagal dimuat.');
+    if (!result.entries.length) {
+      list.textContent = 'Belum ada aktivitas tercatat.';
+      return;
+    }
+    list.innerHTML = result.entries.map(entry => `
+      <div class="audit-entry">
+        <strong>${escapeHtml(entry.action)}</strong> · ${escapeHtml(entry.actor)} · ${escapeHtml(entry.target)}
+        <br><small>${escapeHtml(new Date(entry.created_at).toLocaleString('id-ID'))}</small>
+        <pre>${escapeHtml(JSON.stringify(entry.details, null, 2))}</pre>
+      </div>`).join('');
+  } catch (error) {
+    list.textContent = `⚠️ ${error.message}`;
+  }
+}
+
+async function verifyInvoice(id) {
+  if (!confirm('Verifikasi pembayaran?')) return;
+  const r = await (await fetch('/api/admin/verify',{method:'POST',headers:csrfHeaders({'Content-Type':'application/json'}),body:JSON.stringify({inv_id:id})})).json();
+  if (r.ok) { alert('Berhasil'); loadPending(); loadAdmin(); } else { alert('Gagal: ' + r.error); }
+}
+
+async function cancelAccountInvoice(id) {
+  if (!confirm('Batalkan invoice akun yang belum dibayar dan kembalikan listing agar bisa dibeli lagi?')) return;
+  try {
+    const response = await fetch('/api/admin/cancel-account-invoice', {
+      method:'POST',
+      headers:csrfHeaders({'Content-Type':'application/json'}),
+      body:JSON.stringify({inv_id:id})
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Invoice akun gagal dibatalkan.');
+    await loadPending();
+    await loadAdmin();
+  } catch (error) {
+    alert('Gagal: ' + error.message);
+  }
+}
+
+loadAdmin().then(() => {
+  refreshStockCounts();
+  window.setInterval(() => {
+    if (!document.hidden) refreshStockCounts();
+  }, 5000);
+}).catch(error => {
+  console.error(error);
+  const message = 'Gagal memuat data toko: ' + error.message;
+  document.getElementById('productList').textContent = message;
+  document.getElementById('dashPreview').textContent = message;
+  document.getElementById('pendingList').textContent = message;
+});
+</script>
+</body>
+</html>

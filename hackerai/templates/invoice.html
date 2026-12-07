@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Invoice - HEXZASTORE</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body { background:#050505; color:#eee; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; }
+        .invoice-card { background:#0d0d0d; border:2px solid #ff2a55; border-radius:16px; padding:30px; max-width:500px; width:100%; box-shadow:0 0 40px #ff2a5533; }
+        h2 { color:#ff2a55; margin-bottom:15px; letter-spacing:2px; }
+        .info { background:#111; padding:16px; border-radius:10px; margin:15px 0; font-size:14px; line-height:1.8; }
+        .info b { color:#9bb8ff; }
+        .account-delivery-note { color:#9bb8ff; margin-top:8px; }
+        input[type=file] { width:100%; padding:10px; background:#050505; border:1px solid #222; color:#eee; border-radius:8px; margin:10px 0; }
+        button { width:100%; padding:12px; background:#ff2a55; border:none; color:white; font-weight:bold; border-radius:8px; cursor:pointer; letter-spacing:1px; }
+        button:hover { background:#ff4068; }
+        .msg { margin-top:10px; color:#9bb8ff; font-size:13px; text-align:center; }
+        a.back { display:block; text-align:center; color:#888; margin-top:15px; font-size:13px; text-decoration:none; }
+    </style>
+</head>
+<body>
+    <div class="invoice-card">
+        <h2>INVOICE</h2>
+        <div class="info" id="info">Memuat data...</div>
+        <p>Upload bukti transfer (JPG/PNG, maks 5MB):</p>
+        <input type="file" id="bukti" accept="image/*">
+        <button id="uploadButton" onclick="uploadBukti()">UPLOAD BUKTI</button>
+        <p class="msg" id="msg"></p>
+        <a href="/" class="back">← Kembali ke Toko</a>
+    </div>
+    <script>
+        const invId = "{{ inv_id }}";
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+        async function loadInfo() {
+            const r = await (await fetch('/api/invoice/' + invId)).json();
+            if (!r.ok) { document.getElementById('info').innerText = 'Invoice tidak ditemukan.'; return; }
+            const inv = r.invoice;
+            const items = Array.isArray(inv.items) ? inv.items : [];
+            const itemsHtml = items.map(item =>
+                `${escapeHtml(item.name)} × ${Number(item.qty) || 1}`
+            ).join('<br>');
+            const hasAccount = items.some(item => item.kind === 'account');
+            const expiresAt = inv.expires_at ? new Date(inv.expires_at) : null;
+            const expiryText = expiresAt && !Number.isNaN(expiresAt.getTime())
+                ? `<br><b>Reservasi akun berakhir:</b> ${escapeHtml(expiresAt.toLocaleString('id-ID'))}`
+                : '';
+            document.getElementById('info').innerHTML = `
+                <b>ID:</b> ${escapeHtml(inv.id)}<br>
+                <b>Status:</b> ${escapeHtml(inv.status)}<br>
+                <b>Pesanan:</b><br>${itemsHtml || '-'}<br>
+                <b>Total:</b> Rp ${inv.total.toLocaleString('id-ID')}<br>
+                <b>WhatsApp:</b> ${escapeHtml(inv.wa)}<br>
+                <b>Bukti:</b> ${escapeHtml(inv.bukti || 'belum diupload')}
+                ${hasAccount ? `<p class="account-delivery-note">Akun akan dikirim admin secara manual setelah pembayaran diverifikasi. Username dan password tidak ditampilkan di halaman ini.${expiryText}</p>` : ''}
+            `;
+            const canUpload = inv.status === 'PENDING';
+            document.getElementById('uploadButton').disabled = !canUpload;
+            document.getElementById('bukti').disabled = !canUpload;
+            if (!canUpload) {
+                document.getElementById('msg').textContent = 'Invoice ini tidak lagi menerima bukti pembayaran.';
+            }
+        }
+        async function uploadBukti() {
+            const f = document.getElementById('bukti').files[0];
+            if (!f) { alert('Pilih file dulu'); return; }
+            const fd = new FormData();
+            fd.append('file', f);
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+            const r = await (await fetch('/api/upload-bukti/' + invId, {
+                method:'POST', headers:{'X-CSRF-Token':csrfToken}, body:fd
+            })).json();
+            if (r.ok) { document.getElementById('msg').innerText = '✓ Bukti terkirim! Tunggu verifikasi admin.'; }
+            else { alert(r.error); }
+        }
+        loadInfo();
+    </script>
+</body>
+</html>dir templates

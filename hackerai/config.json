@@ -1,0 +1,88 @@
+{
+  "admin_user": "HEXZASTORE",
+  "wa_number": "6281340314783",
+  "qris_image": "",
+  "video_dashboard": "",
+  "profile_url": "",
+  "spin_wheel_color": "#ff2a55,#000000",
+  "spin_wheel_limit": 1,
+  "tutorial_cookie_hp": "",
+  "tutorial_cookie_laptop": "",
+  "tutorial_ress": "",
+  "cara_cepat": "",
+  "products": [
+    {
+      "desc": "Summary -1K",
+      "id": "cookie_normal",
+      "min_order": 3,
+      "name": "COOKIE NORMAL",
+      "price": 5000,
+      "stock": 0
+    },
+    {
+      "desc": "Summary +1K",
+      "id": "cookie_standar",
+      "min_order": 2,
+      "name": "COOKIE STANDAR",
+      "price": 15000,
+      "stock": 0
+    },
+    {
+      "desc": "Summary +10K",
+      "id": "cookie_highest",
+      "min_order": 1,
+      "name": "COOKIE HIGHEST",
+      "price": 50000,
+      "stock": 0
+    },
+    {
+      "desc": "",
+      "id": "ress_fresh",
+      "min_order": 100,
+      "name": "RESS FRESH",
+      "price": 8000,
+      "stock": 0
+    },
+    {
+      "desc": "",
+      "id": "ress_old",
+      "min_order": 100,
+      "name": "RESS OLD",
+      "price": 8000,
+      "stock": 0
+    },
+    {
+      "desc": "",
+      "id": "nebeng_proton",
+      "min_order": 1,
+      "name": "NEBENG PROTON",
+      "price": 10000,
+      "stock": 0
+    },
+    {
+      "desc": "",
+      "id": "nebeng_nord",
+      "min_order": 1,
+      "name": "NEBENG NORD",
+      "price": 10000,
+      "stock": 0
+    },
+    {
+      "desc": "",
+      "id": "nebeng_impluse",
+      "min_order": 1,
+      "name": "NEBENG IMPLUSE",
+      "price": 10000,
+      "stock": 0
+    }
+  ],
+  "spin_wheel_items": [
+    "ZONK",
+    "DISKON 5%",
+    "GRATIS 1 COOKIE",
+    "ZONK",
+    "DISKON 10%",
+    "ZONK"
+  ],
+  "admin_pass_hash": "scrypt:32768:8:1$wpAcH6NXASCQMBO8$9c1dbc683659a84848d32b4515424df731f73648d1b1c94940a76ceaf186f08d2b023865b87231bea35e3c38a83ba856bbc53b9b5175b2553516dce92efcb6c3"
+}

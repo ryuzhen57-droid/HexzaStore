@@ -1,0 +1,57 @@
+/* Reset & Variabel */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: #050505; color: #eaeaea; overflow-x: hidden; }
+a { text-decoration: none; color: inherit; }
+
+/* Navbar & Menu Dropdown */
+.navbar { display: flex; justify-content: space-between; align-items: center; padding: 18px 30px; background: rgba(5,5,5,0.9); border-bottom: 1px solid #1a1a1a; position: sticky; top: 0; z-index: 100; }
+.logo { font-weight: 800; font-size: 20px; color: #ff2a55; text-shadow: 0 0 10px #ff2a55; }
+.logo span { color: #9bb8ff; }
+.menu-icon { font-size: 28px; cursor: pointer; color: #fff; }
+.menu-dropdown { display: none; position: absolute; top: 60px; right: 30px; background: #111; border: 1px solid #333; border-radius: 10px; width: 220px; flex-direction: column; padding: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+.menu-dropdown a { padding: 12px; color: #aaa; border-bottom: 1px solid #222; transition: 0.2s; }
+.menu-dropdown a:hover { color: #ff2a55; background: #1a1a1a; }
+.menu-dropdown a:last-child { border-bottom: none; }
+
+/* Sections */
+.section { padding: 60px 20px; max-width: 1200px; margin: auto; }
+h1, h2 { color: #ff2a55; margin-bottom: 20px; }
+
+/* Product Grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+.tier { background: linear-gradient(160deg, #0e0e0e, #080808); border: 1px solid #1e1e1e; border-radius: 18px; padding: 26px; transition: 0.3s; }
+.tier:hover { transform: translateY(-5px); border-color: #ff2a55; box-shadow: 0 0 32px #ff2a5533; }
+.tier h3 { color: #ff2a55; font-size: 18px; }
+.tier .desc { color: #888; font-size: 13px; margin: 5px 0; }
+.tier .price { font-size: 26px; font-weight: 800; color: #9bb8ff; margin: 15px 0; }
+.qty-buy { display: flex; gap: 8px; margin-top: 10px; }
+.qty-buy input { width: 60px; padding: 10px; background: #050505; border: 1px solid #222; color: #eee; border-radius: 8px; text-align: center; }
+.qty-buy button { flex: 1; padding: 10px; background: #ff2a55; border: none; color: white; font-weight: bold; border-radius: 8px; cursor: pointer; }
+
+/* Cart Panel */
+.cart-panel { position: fixed; right: -420px; top: 0; bottom: 0; width: 350px; background: #0a0a0a; border-left: 1px solid #1e1e1e; padding: 20px; transition: 0.3s; z-index: 200; overflow-y: auto; }
+.cart-panel.open { right: 0; }
+.cart-panel h2 { color: #ff2a55; margin-bottom: 15px; }
+.cart-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #1a1a1a; }
+.cart-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+.cart-actions input { padding: 10px; background: #050505; border: 1px solid #222; color: #eee; border-radius: 8px; }
+.cart-actions button { padding: 12px; background: #9bb8ff; color: #080b14; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
+
+/* Login & Admin */
+.login-body { display: flex; justify-content: center; align-items: center; height: 100vh; background: #050505; }
+.login-box { background: #111; padding: 40px; border-radius: 15px; border: 1px solid #ff2a55; display: flex; flex-direction: column; gap: 15px; width: 300px; }
+.login-box h2 { color: #ff2a55; text-align: center; }
+.login-box input { padding: 10px; background: #050505; border: 1px solid #222; color: white; border-radius: 5px; }
+.login-box button { padding: 10px; background: #ff2a55; border: none; color: white; font-weight: bold; border-radius: 5px; cursor: pointer; }
+
+.admin-body { padding: 20px; }
+.admin-container { max-width: 1000px; margin: auto; display: flex; flex-direction: column; gap: 20px; }
+.admin-card { background: #0e0e0e; border: 1px solid #1e1e1e; border-radius: 10px; padding: 20px; }
+.admin-card h3 { color: #9bb8ff; margin-bottom: 15px; }
+.admin-card input, .admin-card textarea { width: 100%; padding: 10px; margin: 8px 0; background: #050505; border: 1px solid #222; color: white; border-radius: 5px; }
+.admin-card button { padding: 10px 20px; background: #ff2a55; border: none; color: white; font-weight: bold; border-radius: 5px; cursor: pointer; }
+.btn-logout { color: #ff2a55; font-weight: bold; }
+
+/* Spin Wheel */
+.wheel-container { text-align: center; }
+.wheel { width: 150px; height: 150px; border-radius: 50%; background: conic-gradient(#ff2a55 0deg 60deg, #9bb8ff 60deg 120deg, #ffcc00 120deg 180deg, #ff2a55 180deg 240deg, #9bb8ff 240deg 300deg, #ffcc00 300deg 360deg); margin: auto; display: flex; justify-content: center; align-items: center; font-size: 50px; transition: transform 3s cubic-bezier(0.17, 0.67, 0.83, 0.67); }

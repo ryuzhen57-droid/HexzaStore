@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Admin Login - HEXZASTORE</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body style="background:#050505; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; font-family:'Segoe UI',sans-serif;">
+    <form method="POST" style="background:#111; padding:40px; border-radius:15px; border:1px solid #ff2a55; display:flex; flex-direction:column; gap:15px; width:320px; box-shadow:0 0 40px #ff2a5533;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h2 style="color:#ff2a55; text-align:center; margin:0; letter-spacing:2px;">ADMIN LOGIN</h2>
+        <input type="text" name="username" placeholder="Username" required
+               style="padding:12px; background:#050505; border:1px solid #222; color:#eee; border-radius:8px; font-size:14px;">
+        <input type="password" name="password" placeholder="Password" required
+               style="padding:12px; background:#050505; border:1px solid #222; color:#eee; border-radius:8px; font-size:14px;">
+        <button type="submit"
+                style="padding:12px; background:#ff2a55; border:none; color:white; font-weight:bold; border-radius:8px; cursor:pointer; font-size:14px; letter-spacing:1px;">
+            MASUK
+        </button>
+        <a href="/" style="color:#888; text-align:center; font-size:12px; text-decoration:none;">← Kembali ke Toko</a>
+    </form>
+</body>
+</html>
